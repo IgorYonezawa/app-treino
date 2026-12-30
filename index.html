@@ -639,6 +639,16 @@ body.falando{overflow:hidden}
 .bt.am.conta{background-image:linear-gradient(90deg,#FF8A2B 50%,var(--amber) 50%);background-size:200% 100%;background-position:100% 0;animation:conta 4s linear forwards}
 @keyframes conta{to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.bt.am.conta{animation:none}}
+
+/* hora do treino */
+.ptr{display:block;padding:12px 14px}
+.pts,.hrs{display:grid;gap:7px;margin-top:10px}
+.pts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hrs{grid-template-columns:repeat(4,minmax(0,1fr));animation:desce .22s ease-out}
+.pts button,.hrs button{min-height:46px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:15px;font-weight:600;color:var(--bone)}
+.pts button[aria-pressed=true],.hrs button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#2A1206}
+@keyframes desce{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.hrs{animation:none}}
 </style>
 </head>
 <body>
@@ -2304,6 +2314,7 @@ const VOZ=(()=>{
       if(!livre_){re.lastIndex=i+1;while(re.lastIndex<P.length&&/[a-z0-9]/.test(P[re.lastIndex-1]))re.lastIndex++;continue}
       for(let k=i;k<f;k++)uso[k]=1;A.push({t,i,f,x,y,s:m[0]})}}
     if(/\ba\s+gente\s+(?:so\s+)?(?:foi\s+)?(?:dormir|dormiu|deitar|deitou)\b/.test(P))for(const z of A)if(z.t==='el'&&z.s==='acordou')z.t='a'; /* a gente foi dormir 1 e acordou 10 */
+    const POS=c.pos||'cafe';A.forEach(a=>{if(a.t==='m'&&/trein|malhar|academia/.test(a.s)){if(a.x==='cafe')a.x=POS;else if(a.x==='pre')a.x=c.antes||'pre'}}); /* a hora do treino muda o que vem antes e depois */
     A.sort((a,b)=>a.i-b.i);
     const tk=p=>{let a=0,b=T.length;while(a<b){const m=(a+b)>>1;if(T[m].i<p)a=m+1;else b=m}return a};
     A.forEach(a=>{a.ti=tk(a.i);a.tf=tk(a.f)});
@@ -2534,9 +2545,9 @@ const VOZ=(()=>{
       for(let n=c0;n<CM.length;n++){const o=CM[n];if(g.ac&&o.ref==null&&o.at!=null&&o.at<=720)o.at=null;if(o.ref==null&&o.at==null&&nowD!=null&&g.anc&&/\bagora\s+(?:(?:eu|ja|so|que)\s+)*$/.test(P.slice(Math.max(0,g.anc.i-20),g.anc.i)))o.at=Math.min(1439,nowD);if(o.ref==null&&o.at==null){
         const cf=g.anc&&/^tom/.test(g.anc.s)&&/^\s*(?:(?:um|o|meu)\s+)?cafe\b/.test(P.slice(g.i,g.f))&&o.l.some(x=>x.k&&!(LER.al(x.k)||{}).liq);
         if(g.ac||cf)o.ref='cafe';else if(g.seg&&her)Object.assign(o,her);
-        else if(g.tr&&dia(o.i,o.f)===0&&o.l.every(x=>x.k&&((LER.al(x.k)||{}).liq||/^(whey|banana|iogurte|hiper|shake|creatina)/.test(x.k)))&&!CM.slice(0,n).some(x=>x.ref&&!/^(pre|cafe)$/.test(x.ref)))o.ref='cafe';
+        else if(g.tr&&dia(o.i,o.f)===0&&o.l.every(x=>x.k&&((LER.al(x.k)||{}).liq||/^(whey|banana|iogurte|hiper|shake|creatina)/.test(x.k)))&&!CM.slice(0,n).some(x=>x.ref&&!/^(pre|cafe)$/.test(x.ref)&&POS==='cafe'))o.ref=POS;
         else if(n){const u=CM.slice(0,n).reverse().find(x=>x.ref&&x.ref!=='bel'),ix=u?c.refs.findIndex(r=>r[0]===u.ref):-1;if(ix>=0&&dia(u.i,u.f)===dia(o.i,o.f))for(let z=ix+1;z<c.refs.length;z++)if(nowD==null||mi(c.refs[z][1])<=nowD+45){o.ref=c.refs[z][0];break}}
-        else if(g.tr&&!c.ref&&nowD!=null&&nowD<900&&dia(o.i,o.f)===0)o.ref='cafe'}}
+        else if(g.tr&&!c.ref&&nowD!=null&&(nowD<900||POS!=='cafe')&&dia(o.i,o.f)===0)o.ref=POS}}
       for(let n=c0;n<CM.length;n++)CM[n].dd=dd;
       if(CM.length>c0){const o=CM[CM.length-1];her=o.ref||o.at!=null?{ref:o.ref,at:o.at,mk:o.mk}:null}else if(g.rv)her={ref:g.rv};else if(!g.seg)her=null;
     }
@@ -2621,8 +2632,8 @@ const D=d=>CD[d]||(CD[d]=Store.get('dia.'+d,null)||{});
 const salvaD=(d,x)=>{CD[d]=x;Store.set('dia.'+d,x)};
 const muda=(d,fn)=>{const x=clona(D(d));fn(x);salvaD(d,x);render()};
 const mudaU=(d,fn,m)=>{const antes=clona(D(d));muda(d,fn);if(m)aviso(m,'Desfazer',()=>{salvaD(d,antes);render()})};
-const C0={meta:5000,agua:3000,copo:850,num:1,enj:{},meus:{},comp:[],horas:{},treino:'08:00'};
-let C=Object.assign(clona(C0),Store.get('dia.cfg',{}));
+const C0={meta:5000,agua:3000,copo:850,num:1,enj:{},meus:{},comp:[],horas:{},treino:'08:30'};
+let C=Object.assign(clona(C0),Store.get('dia.cfg',{}));if(C.treino==='08:00')C.treino='08:30';
 const mudaC=fn=>{fn(C);Store.set('dia.cfg',C);render()};
 LER.ensina(C.meus);
 const nf=(n,d)=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
@@ -2634,7 +2645,42 @@ const kcal=n=>`<span class="kc">${nf(n)} kcal</span>`;
 const porExt=(d,o)=>parse(d).toLocaleDateString('pt-BR',o).replace('-feira','');
 const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const TODAS=[...REFS.map(r=>[r.id,r.n]),['bel','Beliscos']];
-const horaDe=id=>C.horas[id]||(REFS.find(r=>r.id===id)||{}).h;
+const horaDe=id=>C.horas[id]||({pre:hhm(minu(C.treino)-30),cafe:hhm(minu(C.treino)+75)})[id]||(REFS.find(r=>r.id===id)||{}).h;
+const hhm=v=>pad(Math.floor(v/60)%24)+':'+pad(v%60);
+/* ---------- a hora do treino manda nos horários do dia ----------
+   Pré-treino meia hora antes e a refeição seguinte logo depois. Se já tem refeição até 1h30 antes
+   do treino, não tem pré-treino: essa refeição vem reforçada com as calorias dele. */
+const horaT=d=>D(d||DIA).th||C.treino;
+function agenda(d){
+  d=d||DIA;const T=minu(horaT(d)),dom=dow(d)===0,R=REFS.map(r=>Object.assign({},r,{h:horaDe(r.id)})),o=id=>R.find(r=>r.id===id),V=m=>hhm(Math.min(m,1435));let pos='cafe',antes='pre';
+  if(dom||!D(d).th||D(d).th===C.treino)return{R,pos,antes};
+  const pre=o('pre'),emp=(l,m)=>{for(const r of l){m=Math.max(m,minu(r.h));r.h=V(m);m+=90}};
+  if(T<=570){pre.h=V(T-30);o('cafe').h=V(T+75);emp([o('almoco'),o('lanche'),o('jantar'),o('ceia')],T+75+120)}
+  else{
+    const F=['cafe','almoco','lanche','jantar','ceia'].map(o);F[0].h=C.horas.cafe&&minu(C.horas.cafe)<=T-20?C.horas.cafe:'08:00';F[0].sub='Pra começar o dia';
+    const k=F.filter(r=>minu(r.h)<=T-20).length,u=F[k-1],n=F[k];
+    if(T-minu(u.h)<=90&&!entr('pre',d).length){antes=u.id;u.alvo+=pre.alvo;u.ref=1;u.sub='Reforçado, porque vale de pré-treino';R.splice(R.indexOf(pre),1)}
+    else{pre.h=V(T-30)}
+    if(n){pos=n.id;n.sub='Depois do treino';n.h=V(Math.max(T+75,Math.min(minu(n.h),T+120)));emp(F.slice(k+1),minu(n.h)+90)}
+  }
+  R.sort((a,b)=>minu(a.h)-minu(b.h));return{R,pos,antes};
+}
+/* a pergunta embaixo da água */
+const PERT=[['De manhã',300,690],['De tarde',720,1050],['De noite',1080,1320]];
+function faixaTreino(){
+  if(DIA!==HJ||dow(HJ)===0||DONE[HJ])return'';const th=D(HJ).th;
+  if(th&&ui.pt===undefined)return`<div class="fxs"><b>Treino hoje às ${th}</b><button class="bt" onclick="ui.pt=null;render()">Mudar</button></div>`;
+  const p=ui.pt==null?null:PERT[ui.pt];
+  return`<div class="fxs ptr"><b>Vai treinar que horas hoje?</b><div class="pts">${PERT.map((x,i)=>`<button aria-pressed="${ui.pt===i}" aria-expanded="${ui.pt===i}" onclick="ui.pt=${ui.pt===i?'null':i};render()">${x[0]}</button>`).join('')}</div>${p?`<div class="hrs">${Array.from({length:(p[2]-p[1])/30+1},(_,i)=>hhm(p[1]+i*30)).map(h=>`<button aria-pressed="${h===horaT(HJ)}" onclick="poeTreino('${h}')">${h}</button>`).join('')}</div>`:''}</div>`;
+}
+function poeTreino(h){delete ui.pt;const a=D(HJ).th;ui.ab=undefined;muda(HJ,x=>{x.th=h});const g=agenda(HJ),u=g.R.find(r=>r.ref);
+  aviso(u?u.n+' reforçado, sem pré-treino':'Pré-treino às '+g.R.find(r=>r.id==='pre').h,'Desfazer',()=>{muda(HJ,x=>{if(a)x.th=a;else delete x.th})})}
+/* reforço da refeição que faz papel de pré-treino */
+function reforco(s){
+  const r=agenda().R.find(r=>r.id===s);if(!r||!r.ref||entr(s).some(e=>/^p_/.test(e.k||'')))return'';
+  const l=OPCS.pre.filter(o=>!C.enj[o.id]),o=l.find(o=>o.id==='p_liquido')||l[0];if(!o)return'';
+  return`<div class="fxs"><b>Reforço: ${esc(o.n)} <span class="kc">(${nf(o.m[0])} kcal)</span></b><button class="bt" onclick="comi('${s}','${o.id}')">Somar</button></div>`;
+}
 const entr=(s,d)=>((D(d||DIA).ref||{})[s])||[];
 const valor=e=>e.m?e.m.map(v=>v*(e.f==null?1:e.f)):[0,0,0,0];
 const somaL=l=>l.reduce((t,e)=>valor(e).map((v,i)=>v+t[i]),[0,0,0,0]);
@@ -2703,8 +2749,8 @@ function mudaDia(n){const d=addD(DIA,n);if(d<=HJ){DIA=d;ui={txt:{}};render()}}
 
 /* ---------- que hora é agora ---------- */
 function passos(){
-  const p=REFS.map(r=>({id:r.id,n:r.n,h:horaDe(r.id),ok:entr(r.id).length>0}));
-  if(dow(DIA)!==0)p.push({id:'treino',n:'Treino',h:C.treino,ok:!!DONE[DIA]});
+  const p=agenda().R.map(r=>({id:r.id,n:r.n,h:r.h,ref:r.ref,ok:entr(r.id).length>0}));
+  if(dow(DIA)!==0)p.push({id:'treino',n:'Treino',h:horaT(),ok:!!DONE[DIA]});
   return p.sort((a,b)=>minu(a.h)-minu(b.h));
 }
 function passoAgora(){
@@ -2756,7 +2802,7 @@ function fala(s){
   ${!t.trim()&&rc.length?`<div class="rep" aria-label="Repetir">${rc.map(e=>`<button onclick="repete('${s}','${e.k}')">${esc(e.n)}, ${esc(qtd(e.k,e.q,e.u,e.g))}</button>`).join('')}</div>`:''}</div>`;
 }
 function corpoRef(s,lim){
-  const l=entr(s);let h='';
+  const l=entr(s);let h=reforco(s);
   if(l.length){h+=listaEnt(s,l);if(ui.mais!==s)return h+`<div class="bts"><button class="bt" onclick="ui.mais='${s}';render()">Comi mais alguma coisa</button></div>`}
   const lv=livres(s),en=OPCS[s].filter(o=>C.enj[o.id]),todas=!lim||ui.tudo===s,ms=todas?lv.slice():lv.slice(0,lim);
   if(ui.op&&!ms.some(o=>o.id===ui.op)){const o=lv.find(o=>o.id===ui.op);if(o)ms.push(o)}
@@ -2813,17 +2859,17 @@ function telaHoje(s){
   const fg=eh?(s.hojeFeito?2:s.cur>0?1:0):DONE[DIA]?2:0;
   const lt=v=>nf(v/1000,v%1000&&v%500?2:1).replace(/0$/,'').replace(/,$/,'');
   let h=barraDia()+`<div class="trio"><button class="lado" onclick="go('seq')" aria-label="Foguinho: ${s.cur} dias">${desFogo(fg)}</button><button id="b-pote" onclick="bebe(300)" aria-label="Potinho de água: ${lt(ag)} de ${lt(C.agua)} litros. Tocar soma 300 ml">${desPote(ag/C.agua)}</button><button class="lado" id="b-prato" onclick="vai('comida')" aria-label="Comida: ${nf(t[0])} de ${nf(C.meta)} calorias">${desPrato(t[0]/C.meta)}</button></div>
-  <div class="balcao"><div class="nums"><div><b style="color:var(--amber)">${s.cur}</b><span>${s.cur===1?'dia de foguinho':'dias de foguinho'}</span></div><div><b style="color:var(--agua)">${lt(ag)} L</b><span>${ag>=C.agua?'potinho cheio':'de '+lt(C.agua)+' L de água'}</span></div><div><b style="color:var(--win)">${C.num?nf(t[0]):n+' de 6'}</b><span>${C.num?'de '+nf(C.meta)+' kcal':'refeições'}</span></div></div>
+  <div class="balcao"><div class="nums"><div><b style="color:var(--amber)">${s.cur}</b><span>${s.cur===1?'dia de foguinho':'dias de foguinho'}</span></div><div><b style="color:var(--agua)">${lt(ag)} L</b><span>${ag>=C.agua?'potinho cheio':'de '+lt(C.agua)+' L de água'}</span></div><div><b style="color:var(--win)">${C.num?nf(t[0]):n+' de '+agenda().R.length}</b><span>${C.num?'de '+nf(C.meta)+' kcal':'refeições'}</span></div></div>
   <div class="bebe" role="group" aria-label="Quanto bebeu">${[200,300,500].map(q=>`<button onclick="bebe(${q})">+${q}<small>ml</small></button>`).join('')}<button onclick="bebe(${C.copo})">+1 copo<small>${nf(C.copo)} ml</small></button></div>
   ${(d.ag||[]).length?`<button class="desf" onclick="tiraAgua()">Tirar o último (${nf(d.ag[d.ag.length-1].q)} ml, ${d.ag[d.ag.length-1].h})</button>`:''}</div>`;
   if(!Object.keys(DONE).length&&!Object.keys(LOG).length&&!C.fogoOk)h+=`<section class="agora"><h2 class="tit">Já tinha foguinho aceso?</h2><p>Diz quantos dias seguidos você tinha até ontem, e ele continua daqui.</p><div class="lin"><input id="fogo1" inputmode="numeric" placeholder="Ex.: 30" aria-label="Dias de foguinho"><button class="bt am" onclick="ajustaFogo('fogo1')">Continuar</button></div><div class="bts" style="margin-top:4px"><button class="lk" onclick="importBkp()">Colar o backup do app antigo</button><button class="lk" onclick="mudaC(c=>{c.fogoOk=1})">Começar do zero</button></div></section>`;
   else if(!C.oi)h+=`<section class="agora"><h2 class="tit">Agora é só falar</h2><p>Aperta o microfone e conta que horas dormiu, o que comeu e o treino. O foguinho anota.</p><div class="bts"><button class="bt am" onclick="mudaC(c=>{c.oi=1});abreVoz()">Falar agora</button><button class="bt" onclick="mudaC(c=>{c.oi=1})">Depois</button></div></section>`;
-  h+=faixaSono();
+  h+=faixaTreino()+faixaSono();
   if(pa&&pa.id==='treino'){const P=PLANO[diaHoje()]||{};h+=`<section class="agora" id="agora"><p class="q" style="color:var(--amber)">${pa.ja?'Agora':'A seguir'}, ${pa.h}</p><h2 class="tit">Treino de ${(P.nome||'').toLowerCase()}</h2><p>${P.foco||''}</p><div class="bts"><button class="bt am" onclick="go(diaHoje())">Abrir treino</button></div></section>`}
-  else if(pa){const R=REFS.find(r=>r.id===pa.id);h+=`<section class="agora" id="agora"><p class="q">${pa.ja?'Agora':'A seguir'}, ${pa.h}</p><h2 class="tit">${R.n}</h2><p>${dow(DIA)===0&&R.id==='pre'?'Leve, pra começar o dia':R.sub||'Escolhe o que der vontade'}</p>${corpoRef(pa.id,4)}</section>`}
+  else if(pa){const R=agenda().R.find(r=>r.id===pa.id);h+=`<section class="agora" id="agora"><p class="q">${pa.ja?'Agora':'A seguir'}, ${pa.h}</p><h2 class="tit">${R.n}</h2><p>${dow(DIA)===0&&R.id==='pre'?'Leve, pra começar o dia':R.sub||'Escolhe o que der vontade'}</p>${corpoRef(pa.id,4)}</section>`}
   h+=`<section class="blo"><h2>${eh?'Seu dia':'Esse dia'}</h2><ul class="pss">${linhaSono()}${passos().map(p=>{
     if(p.id==='treino'){const P=PLANO[['','seg','ter','qua','qui','sex','sab'][dow(DIA)]]||{},q=totais(DIA,P.ex?P:{ex:[]});return`<li><button onclick="go('${['seg','seg','ter','qua','qui','sex','sab'][dow(DIA)]}')"><span class="bol ${p.ok?'fg':''}">${CK}</span><span class="h">${p.h}</span><span><b>Treino</b><small>${P.foco||''}</small></span><em>${q.feitas?q.feitas+' de '+q.total+' séries':''}</em></button></li>`}
-    const l=entr(p.id);return`<li><button onclick="abreRef('${p.id}')"><span class="bol ${p.ok?'on':''}">${CK}</span><span class="h">${p.h}</span><span><b>${p.n}</b><small>${l.length?esc(l.map(e=>e.n).join(', ')):'Escolher'}</small></span><em class="kc">${l.length?nf(somaL(l)[0])+' kcal':''}</em></button></li>`}).join('')}
+    const l=entr(p.id);return`<li><button onclick="abreRef('${p.id}')"><span class="bol ${p.ok?'on':''}">${CK}</span><span class="h">${p.h}</span><span><b>${p.n}</b><small>${l.length?esc(l.map(e=>e.n).join(', ')):p.ref?'Reforçado, sem pré-treino hoje':'Escolher'}</small></span><em class="kc">${l.length?nf(somaL(l)[0])+' kcal':''}</em></button></li>`}).join('')}
   <li><button onclick="vaiSub2('bel')"><span class="bol ${entr('bel').length?'on':''}">${CK}</span><span class="h">extra</span><span><b>Beliscos</b><small>${entr('bel').length?esc(entr('bel').map(e=>(e.q>1?e.q+'× ':'')+e.n).join(', ')):'Por fora das refeições'}</small></span><em class="kc">${entr('bel').length?nf(somaL(entr('bel'))[0])+' kcal':''}</em></button></li></ul></section>`;
   return h;
 }
@@ -2845,13 +2891,13 @@ function topoComida(){
   const t=tot(DIA),M=Math.max(C.meta,1),g=[3500,4000,4500,5000].filter(v=>v<M).concat(M),px=g.find(v=>t[0]<v),ja=g.filter(v=>t[0]>=v).pop();
   return`<div class="cal kc"><h1>${nf(t[0])} kcal</h1><p>de ${nf(M)} ${DIA===HJ?'hoje':'em '+dm(DIA)}</p><div class="deg"><i style="width:${Math.min(100,t[0]/M*100)}%"></i>${g.slice(0,-1).map(v=>`<u style="left:${v/M*100}%"></u>`).join('')}</div><div class="degl"><span>${ja?`<b>${ja===M?'Meta batida':'Passou de '+nf(ja)}</b>`:`Primeiro degrau: ${nf(px)}`}</span>${px&&(ja||px!==M)?`<span>${ja?'próximo: '+nf(px):nf(M)}</span>`:''}</div><div class="mcs"><span>Proteína <b>${nf(t[1])} g</b></span><span>Carboidrato <b>${nf(t[2])} g</b></span><span>Gordura <b>${nf(t[3])} g</b></span></div></div>${C.num?'':'<div class="pag"><h1>Comida</h1></div>'}`;
 }
-const refTit=(r,l)=>r.n+(l.length?'':`<span>${horaDe(r.id)}</span>`);
+const refTit=(r,l)=>r.n+(l.length?'':`<span>${r.h}</span>`);
 function telaComida(){
   if(sub==='rec')return telaReceitas();
   if(sub==='cmp')return telaCompras();
   if(sub==='bel')return barraDia()+telaBeliscos();
   if(ui.ab===undefined){const p=passoAgora();ui.ab=p&&p.id!=='treino'?p.id:null}
-  return barraDia()+topoComida()+REFS.map(r=>{const l=entr(r.id),ab=ui.ab===r.id;
+  return barraDia()+topoComida()+agenda().R.map(r=>{const l=entr(r.id),ab=ui.ab===r.id;
     return`<section class="ref ${ab?'ab':''} ${l.length?'ok':''}" id="ref-${r.id}"><button onclick="ui.ab=${ab?'null':`'${r.id}'`};ui.op=null;ui.mais=null;render()" aria-expanded="${ab}"><b>${refTit(r,l)}</b><small>${l.length?(ab?'':esc(l.map(e=>e.n).join(', '))):r.sub||'Escolhe o que der vontade'}</small><em>${l.length?`<span class="kc">${nf(somaL(l)[0])} kcal</span><span class="bol on">${CK}</span>`:`<span class="kc">perto de ${nf(r.alvo)}</span>`}</em></button>${ab?corpoRef(r.id):''}</section>`}).join('')
    +`<div class="cx kc"><p><b>Subir aos poucos é melhor.</b> As marcas da barra são os degraus: uma semana em 3.500, depois 4.000, 4.500 e 5.000. Se a barriga reclamar, fica mais uma semana no mesmo degrau.</p></div>`;
 }
@@ -2986,7 +3032,7 @@ function planoDe(d){return PLANO[['dom','seg','ter','qua','qui','sex','sab'][dow
 function pronta(e,d){return Array.from({length:e.s},(_,i)=>pega(d,e.id,i).ok).every(Boolean)}
 function ctxVoz(){
   const n=new Date(),x=VZ.cx,P=x.aba==='treino'&&PLANO[x.view]||planoDe(VZ.dia),pl=P?P.ex:[],ex=x.aba==='treino'&&pl.find(e=>!pronta(e,VZ.dia));
-  return{agora:n.getHours()*60+n.getMinutes(),hj:VZ.dia===HJ,sono:D(VZ.dia).sono||{},ref:x.ref,ex:ex?ex.id:null,foco:x.aba,plano:pl.map(e=>e.id),feitos:pl.filter(e=>pronta(e,VZ.dia)).map(e=>e.id),copo:C.copoV||C.copo,refs:REFS.map(r=>[r.id,horaDe(r.id)])};
+  return{agora:n.getHours()*60+n.getMinutes(),hj:VZ.dia===HJ,sono:D(VZ.dia).sono||{},ref:x.ref,ex:ex?ex.id:null,foco:x.aba,plano:pl.map(e=>e.id),feitos:pl.filter(e=>pronta(e,VZ.dia)).map(e=>e.id),copo:C.copoV||C.copo,refs:agenda(VZ.dia).R.map(r=>[r.id,r.h]),pos:agenda(VZ.dia).pos,antes:agenda(VZ.dia).antes};
 }
 /* uma pergunta só, a do que está faltando */
 function assunto(){
